@@ -3,6 +3,7 @@ package com.arun.jobys.auth.controller;
 import com.arun.jobys.dto.LoginRequestDto;
 import com.arun.jobys.dto.LoginResponseDto;
 import com.arun.jobys.dto.UserDto;
+import com.arun.jobys.utils.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
     private final   AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
 
     @PostMapping(value = "/login/public", version = "1.0")
     public ResponseEntity<LoginResponseDto> login(@RequestBody  LoginRequestDto loginRequestDto){
@@ -30,13 +32,14 @@ public class AuthController {
                             loginRequestDto.password()
                     )
             );
-
+            //generating jwt token ...
+            String token = jwtUtil.generateJwtToken(authenticatedResult);
             var userDto = new UserDto();
 
             return ResponseEntity.status(HttpStatus.OK).body(
                             new LoginResponseDto(
                                     HttpStatus.OK.getReasonPhrase(),
-                                    userDto, null
+                                    userDto, token
                             ));
 
         }catch (BadCredentialsException ex) {

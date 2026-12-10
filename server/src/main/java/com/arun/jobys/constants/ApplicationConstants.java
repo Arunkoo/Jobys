@@ -7,5 +7,5 @@ public class ApplicationConstants {
     }
 
     public static final String JWT_SECRET_KEY = "JWT_SECRET";
-    public static final String JWT_SECRET_DEFAULT_VALUE="TCHS4K54NKN345HJ2VB5J225";
+    public static final String JWT_SECRET_DEFAULT_VALUE="TCHS4K54NKN345HJ2VB5J225QX7MP9WD3RZL8FBY"; // HS256 needs >= 32 bytes
 }

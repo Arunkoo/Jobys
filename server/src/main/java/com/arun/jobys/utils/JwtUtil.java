@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-public class jwtUtil {
+public class JwtUtil {
     private final Environment env;
 
     public String generateJwtToken(Authentication authentication){
