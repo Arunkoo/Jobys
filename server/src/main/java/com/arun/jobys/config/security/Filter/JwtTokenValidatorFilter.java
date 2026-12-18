@@ -32,8 +32,10 @@ public class JwtTokenValidatorFilter extends OncePerRequestFilter {
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
-    @Qualifier("publicPaths")
     private final List<String> publicPaths;
+
+    // passed in from SecurityConfig so the secret is read the same way JwtUtil reads it
+    private final Environment env;
 
     @Override
     protected void doFilterInternal(
@@ -46,14 +48,10 @@ public class JwtTokenValidatorFilter extends OncePerRequestFilter {
                 ApplicationConstants.JWT_HEADER
         );
 
-        if (StringUtils.hasText(authHeader)) {
+        // Only handle Bearer tokens; other headers (e.g. Basic) go on to the next filter
+        if (StringUtils.hasText(authHeader) && authHeader.startsWith("Bearer ")) {
 
             try {
-
-                // Check Bearer prefix
-                if (!authHeader.startsWith("Bearer ")) {
-                    throw new BadCredentialsException("Invalid Authorization header");
-                }
 
                 // Extract JWT token
                 String jwt = authHeader.substring(7).trim();
@@ -61,8 +59,6 @@ public class JwtTokenValidatorFilter extends OncePerRequestFilter {
                 if (!StringUtils.hasText(jwt)) {
                     throw new BadCredentialsException("JWT token is empty");
                 }
-
-                Environment env = getEnvironment();
 
                 String secret = env.getProperty(
                         ApplicationConstants.JWT_SECRET_KEY,
@@ -114,7 +110,11 @@ public class JwtTokenValidatorFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.clearContext();
 
-                throw new BadCredentialsException("Invalid Token received!");
+                // Write the 401 here: this filter runs before ExceptionTranslationFilter,
+                // so a thrown exception would surface as a 500
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Invalid Token: " + exception.getMessage());
+                return;
             }
         }
 

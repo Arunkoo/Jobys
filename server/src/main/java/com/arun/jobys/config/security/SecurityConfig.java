@@ -1,9 +1,11 @@
 package com.arun.jobys.config.security;
 
+import com.arun.jobys.config.security.Filter.JwtTokenValidatorFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -17,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 
 import java.util.List;
@@ -31,6 +34,8 @@ public class SecurityConfig {
     @Qualifier("securedPaths")
     private final List<String> securedPaths;
 
+    private final Environment env;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
@@ -40,6 +45,8 @@ public class SecurityConfig {
                     securedPaths.forEach(path->request.requestMatchers(path).authenticated());
                     request.anyRequest().denyAll();
                 })
+                //passing the custom filter before basic one...
+                .addFilterBefore(new JwtTokenValidatorFilter(publicPaths, env), BasicAuthenticationFilter.class)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(Customizer.withDefaults())
                 .build();
