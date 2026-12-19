@@ -5136,3 +5136,12 @@ VALUES ('Physical Therapist', 24, 'Remote', 'Remote', 'Part-time',
         '["Medical Terminology", "EMR/EHR", "Clinical Research", "Patient Care", "HIPAA Compliance", "Pharmacy Management", "Healthcare Administration"]', '["Paid Time Off", "Education Assistance", "Employee Discounts", "Conference Attendance", "Mental Health Support", "Stock Options", "Free Meals", "Transportation Benefits"]', '2025-10-08 04:27:59',
         '2025-11-25 11:27:59', 486, 0, 0,
         1, 'ACTIVE', 'SYSTEM');
+
+INSERT INTO roles (name, created_at, created_by)
+VALUES ('ROLE_JOB_SEEKER', CURRENT_TIMESTAMP, 'DBA');
+
+INSERT INTO roles (name, created_at, created_by)
+VALUES ('ROLE_EMPLOYER', CURRENT_TIMESTAMP, 'DBA');
+
+INSERT INTO roles (name, created_at, created_by)
+VALUES ('ROLE_ADMIN', CURRENT_TIMESTAMP, 'DBA');
