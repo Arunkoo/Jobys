@@ -12,6 +12,7 @@ public class PathConfig {
         return List.of(
                 "/api/contacts/public",
                 "/api/auth/login/public",
+                "/api/auth/register/public",
                 "/api/swagger-ui.html",
                 "/swagger-ui/**",
                 "/api/v3/api-docs/**",

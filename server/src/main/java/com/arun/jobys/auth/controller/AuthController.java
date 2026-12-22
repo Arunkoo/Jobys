@@ -2,15 +2,23 @@ package com.arun.jobys.auth.controller;
 
 import com.arun.jobys.dto.LoginRequestDto;
 import com.arun.jobys.dto.LoginResponseDto;
+import com.arun.jobys.dto.RegisterRequestDto;
 import com.arun.jobys.dto.UserDto;
+import com.arun.jobys.entity.JobysUser;
+import com.arun.jobys.entity.Role;
+import com.arun.jobys.repository.JobysUserRepository;
+import com.arun.jobys.repository.RoleRepository;
 import com.arun.jobys.utils.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +30,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final   AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final PasswordEncoder passwordEncoder;
+    private final JobysUserRepository jobysUserRepository;
+    private final RoleRepository roleRepository;
 
     @PostMapping(value = "/login/public", version = "1.0")
     public ResponseEntity<LoginResponseDto> login(@RequestBody  LoginRequestDto loginRequestDto){
@@ -53,6 +64,15 @@ public class AuthController {
                     "An unexpected error occurred");
         }
 
+    }
+
+    @PostMapping(value = "/register/public", version = "1.0")
+    public ResponseEntity<String> register(@RequestBody  RegisterRequestDto registerRequestDto){
+        JobysUser jobysUser = new JobysUser();
+        BeanUtils.copyProperties(registerRequestDto, jobysUser);
+        jobysUser.setPasswordHash(passwordEncoder.encode(registerRequestDto.password()));
+        jobysUserRepository.save(jobysUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
 
     private ResponseEntity<LoginResponseDto> buildErrorResponse(HttpStatus status, String message){
