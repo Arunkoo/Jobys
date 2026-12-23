@@ -10,15 +10,7 @@ I built it to work through what a production API has to get right: who is callin
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Client -->|Authorization: Bearer| JWT[JwtTokenValidatorFilter]
-    JWT -->|bad / expired token| R401[401]
-    JWT -->|SecurityContext populated| Authz[Route rules<br/>public · authenticated · deny-all]
-    Authz --> C[Controller<br/>versioned via media type]
-    C --> S[Service] --> Repo[Spring Data repository] --> DB[(MySQL)]
-    C -. exception .-> Advice[GlobalExceptionHandler]
-```
+![Request flow through the Spring Security filter chain to MySQL](docs/diagrams/architecture.svg)
 
 The code is organised **by feature** (`auth`, `company`, `contact`). Shared, cross-cutting pieces live in their own packages: `config`, `entity`, `dto`, `repository`, `exception` and `audit`. Every controller sits behind an `/api` prefix, which is applied centrally in `WebConfig` rather than repeated on each class.
 
@@ -98,13 +90,7 @@ A single `@RestControllerAdvice` turns bean-validation failures into a flat `{ f
 
 ## Data model
 
-```mermaid
-erDiagram
-    COMPANIES ||--o{ JOBS : posts
-    COMPANIES |o--o{ USERS : employs
-    ROLES ||--o{ USERS : grants
-    CONTACTS
-```
+![Data model: companies, jobs, users, roles and contacts with their delete rules](docs/diagrams/data-model.svg)
 
 ---
 
@@ -122,6 +108,8 @@ curl http://localhost:8080/api/companies/public \
   -H "Authorization: Bearer <token>" \
   -H "Accept: application/vnd.jobys+json;v=1.0"
 ```
+
+<sub>Diagrams are drawn in Excalidraw; the editable sources are in [`docs/diagrams`](docs/diagrams) (`.excalidraw`, open at excalidraw.com).</sub>
 
 ---
 
