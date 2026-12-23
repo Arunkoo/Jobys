@@ -1,5 +1,6 @@
 package com.arun.jobys.auth.controller;
 
+import com.arun.jobys.constants.ApplicationConstants;
 import com.arun.jobys.dto.LoginRequestDto;
 import com.arun.jobys.dto.LoginResponseDto;
 import com.arun.jobys.dto.RegisterRequestDto;
@@ -23,6 +24,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/auth")
@@ -67,10 +72,31 @@ public class AuthController {
     }
 
     @PostMapping(value = "/register/public", version = "1.0")
-    public ResponseEntity<String> register(@RequestBody  RegisterRequestDto registerRequestDto){
+    public ResponseEntity<?> register(@RequestBody  RegisterRequestDto registerRequestDto){
+        Optional<JobysUser> existingUser = jobysUserRepository.
+                readUserByNumberOrEmail(registerRequestDto.mobileNumber(), registerRequestDto.email());
+
+        if(existingUser.isPresent()){
+            Map<String, String> errors = new HashMap<>();
+            JobysUser user = existingUser.get();
+            if(user.getEmail().equalsIgnoreCase(registerRequestDto.email())){
+                errors.put("email", "user with this email already exists");
+            }
+            if(user.getMobileNumber().equalsIgnoreCase(registerRequestDto.mobileNumber())){
+                errors.put("MobileNumber", "user with this mobile number already exists");
+            }
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+
+        }
+
         JobysUser jobysUser = new JobysUser();
         BeanUtils.copyProperties(registerRequestDto, jobysUser);
         jobysUser.setPasswordHash(passwordEncoder.encode(registerRequestDto.password()));
+        Role role = roleRepository.findRoleByName(ApplicationConstants.ROLE_OF_USER).orElseThrow(
+                ()-> new IllegalArgumentException("Role not found: " + ApplicationConstants.ROLE_OF_USER)
+        );
+        jobysUser.setRole(role);
         jobysUserRepository.save(jobysUser);
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
