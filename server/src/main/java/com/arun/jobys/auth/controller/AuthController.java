@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.password.CompromisedPasswordChecker;
+import org.springframework.security.authentication.password.CompromisedPasswordDecision;
 import org.springframework.security.core.AuthenticationException;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,6 +40,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JobysUserRepository jobysUserRepository;
     private final RoleRepository roleRepository;
+    private final CompromisedPasswordChecker compromisedPasswordChecker;
 
     @PostMapping(value = "/login/public", version = "1.0")
     public ResponseEntity<LoginResponseDto> login(@RequestBody  LoginRequestDto loginRequestDto){
@@ -75,6 +78,14 @@ public class AuthController {
     public ResponseEntity<?> register(@RequestBody  RegisterRequestDto registerRequestDto){
         Optional<JobysUser> existingUser = jobysUserRepository.
                 readUserByNumberOrEmail(registerRequestDto.mobileNumber(), registerRequestDto.email());
+        //weak password check
+        CompromisedPasswordDecision decision = compromisedPasswordChecker.
+                check(registerRequestDto.password());
+        if(decision.isCompromised()){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).
+                    body(Map.of("password", "Choose a strong password"));
+        }
+
 
         if(existingUser.isPresent()){
             Map<String, String> errors = new HashMap<>();
