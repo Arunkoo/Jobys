@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface JobysUserRepository extends JpaRepository<JobysUser, Long> {
     Optional<JobysUser> readUserByNumberOrEmail(String number, String email);
+    Optional<JobysUser> readUserByEmail(String email);
 }
