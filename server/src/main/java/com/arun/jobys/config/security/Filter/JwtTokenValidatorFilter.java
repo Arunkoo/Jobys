@@ -79,8 +79,8 @@ public class JwtTokenValidatorFilter extends OncePerRequestFilter {
                         .parseSignedClaims(jwt)
                         .getPayload();
 
-                // Extract username and roles
-                String username = claims.get("username", String.class);
+                // Extract email (used as the username) and roles
+                String username = claims.get("email", String.class);
                 String roles = claims.get("roles", String.class);
 
                 if (!StringUtils.hasText(username)
