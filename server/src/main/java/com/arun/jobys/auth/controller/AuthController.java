@@ -51,9 +51,17 @@ public class AuthController {
                             loginRequestDto.password()
                     )
             );
+            // also false when the principal is null
+            if (!(authenticatedResult.getPrincipal() instanceof JobysUser loggedInUser)) {
+                return buildErrorResponse(HttpStatus.UNAUTHORIZED, "Authentication failed");
+            }
             //generating jwt token ...
             String token = jwtUtil.generateJwtToken(authenticatedResult);
             var userDto = new UserDto();
+            BeanUtils.copyProperties(loggedInUser, userDto);
+            userDto.setUserId(loggedInUser.getId());
+            userDto.setRole(loggedInUser.getRole().getName());
+
 
             return ResponseEntity.status(HttpStatus.OK).body(
                             new LoginResponseDto(
