@@ -1,13 +1,13 @@
 package com.arun.jobys.utils;
 
 import com.arun.jobys.constants.ApplicationConstants;
+import com.arun.jobys.entity.JobysUser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.env.Environment;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -26,12 +26,14 @@ public class JwtUtil {
                 ApplicationConstants.JWT_SECRET_DEFAULT_VALUE);
 
         SecretKey secretKey = Keys.hmacShaKeyFor(Secret.getBytes(StandardCharsets.UTF_8));
-        var fetchedUser = (User) authentication.getPrincipal();
+        var fetchedUser = (JobysUser) authentication.getPrincipal();
         if(fetchedUser == null) return "No user";
         jwtToken = Jwts.builder()
                 .issuer("Jobys")
                 .subject("JWT Token")
-                .claim("username", fetchedUser.getUsername())
+                .claim("name", fetchedUser.getName())
+                .claim("email", fetchedUser.getEmail())
+                .claim("mobileNumber", fetchedUser.getMobileNumber())
                 .claim("roles", authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                         .collect(Collectors.joining(",")))
                 .issuedAt(new java.util.Date())

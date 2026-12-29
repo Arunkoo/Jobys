@@ -30,7 +30,7 @@ public class JobysAuthenticationProvider implements AuthenticationProvider {
         if (username == null || username.isBlank() || credentials == null) {
             throw new BadCredentialsException("Invalid credentials");
         }
-        String rawPassword = authentication.getCredentials().toString();
+        String rawPassword = credentials.toString();
 
         if (rawPassword.isEmpty()) {
             throw new BadCredentialsException("Invalid credentials");
@@ -46,7 +46,7 @@ public class JobysAuthenticationProvider implements AuthenticationProvider {
         List<SimpleGrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority(user.getRole().getName())
         );
-        return new UsernamePasswordAuthenticationToken(user.getEmail(), null, authorities);
+        return new UsernamePasswordAuthenticationToken(user, null, authorities);
 
     }
 
