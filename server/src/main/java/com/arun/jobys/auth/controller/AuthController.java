@@ -77,7 +77,7 @@ public class AuthController {
     @PostMapping(value = "/register/public", version = "1.0")
     public ResponseEntity<?> register(@RequestBody  RegisterRequestDto registerRequestDto){
         Optional<JobysUser> existingUser = jobysUserRepository.
-                readUserByNumberOrEmail(registerRequestDto.mobileNumber(), registerRequestDto.email());
+                readUserByMobileNumberOrEmail(registerRequestDto.mobileNumber(), registerRequestDto.email());
         //weak password check
         CompromisedPasswordDecision decision = compromisedPasswordChecker.
                 check(registerRequestDto.password());

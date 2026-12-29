@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface JobysUserRepository extends JpaRepository<JobysUser, Long> {
-    Optional<JobysUser> readUserByNumberOrEmail(String number, String email);
+    Optional<JobysUser> readUserByMobileNumberOrEmail(String mobileNumber, String email);
     Optional<JobysUser> readUserByEmail(String email);
 }
